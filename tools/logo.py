@@ -48,11 +48,11 @@ def main(gras, maigre):
     lema, fin2 = texte(maigre, "VOIR PAR LE SON ET LE TOUCHER", 0, 0, 27.5, .2)
     approche = .2 + (fin - 232 - fin2) / (28 * 27.5); lema, _ = texte(maigre, "VOIR PAR LE SON ET LE TOUCHER", 230, 187, 27.5, approche)
     L = f"{fin + 6:.0f}"
-    (DEST / "visionguide-mark.svg").write_text(svg("0 0 200 200", marque(JAUNE), "VisionGuide"), encoding="utf-8")
-    (DEST / "visionguide.svg").write_text(svg(f"0 10 {L} 182", f'{marque(JAUNE)}<path d="{nom}"/>', "VisionGuide"), encoding="utf-8")
-    (DEST / "visionguide-full.svg").write_text(svg(f"0 10 {L} 184", f'{marque(JAUNE)}<path d="{nom}"/><path d="{lema}"/>', "VisionGuide, voir par le son et le toucher"), encoding="utf-8")
+    (DEST / "visionguide-mark.svg").write_text(svg("0 0 200 200", marque(JAUNE), "VisionGuide"), encoding="utf-8", newline="\n")
+    (DEST / "visionguide.svg").write_text(svg(f"0 10 {L} 182", f'{marque(JAUNE)}<path d="{nom}"/>', "VisionGuide"), encoding="utf-8", newline="\n")
+    (DEST / "visionguide-full.svg").write_text(svg(f"0 10 {L} 184", f'{marque(JAUNE)}<path d="{nom}"/><path d="{lema}"/>', "VisionGuide, voir par le son et le toucher"), encoding="utf-8", newline="\n")
     fond = f'<rect width="200" height="200" rx="44" fill="{JAUNE}"/><g transform="translate(15 13) scale(.85)">{marque("#0b0c12")}</g>'
-    (DEST.parents[1] / "public").mkdir(exist_ok=True); (DEST.parents[1] / "public/icon.svg").write_text(svg("0 0 200 200", fond, "VisionGuide").replace("currentColor", "#0b0c12"), encoding="utf-8")
+    (DEST.parents[1] / "public").mkdir(exist_ok=True); (DEST.parents[1] / "public/icon.svg").write_text(svg("0 0 200 200", fond, "VisionGuide").replace("currentColor", "#0b0c12"), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":

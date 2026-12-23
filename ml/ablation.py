@@ -20,5 +20,5 @@ if __name__ == "__main__":
         for key, s in (("test", test), ("building", bld)):
             row[key] = {k: round(v, 1) for k, v in score(predict(m, s, m.arch.size), s).items()}
         row["seconds"] = round(time.time() - t0)
-        (ARTIFACTS / f"ablation_{name}.json").write_text(json.dumps(row, indent=1))
+        (ARTIFACTS / f"ablation_{name}.json").write_text(json.dumps(row, indent=1), encoding="utf-8", newline="\n")
         print(json.dumps(row), flush=True)

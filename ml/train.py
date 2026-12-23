@@ -113,7 +113,7 @@ def main() -> None:
         "int8": {k: evaluate(m, s) for k, s in sets.items()},
         "c_vs_python": check, "train_seconds": round(time.time() - t0),
     }
-    (ARTIFACTS / "metrics.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8")
+    (ARTIFACTS / "metrics.json").write_text(json.dumps(report, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
     for k in sets:
         print(f"{k:9s} int8 {report['int8'][k]['accuracy']:.1f} % (tolérant {report['int8'][k]['accuracy_tolerant']:.1f} %)  float {report['float'][k]['strict']} %  "
               f"linéaire {report['baseline'][k]['strict']} %  professeur {report['teacher'][k]['strict']} %")

@@ -98,7 +98,7 @@ def main() -> None:
             prof |= job.result()
     prof["model"], prof["mhz"] = m.version, MHZ
     prof["note"] = "cycles : code Xtensa exécuté par tools/xtensa.py (pipeline 7 étages, sans défaut de cache) ; à confirmer par micros() sur la carte"
-    path.write_text(json.dumps(prof, indent=1, ensure_ascii=False), encoding="utf-8")
+    path.write_text(json.dumps(prof, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n")
     print(json.dumps(prof, indent=1, ensure_ascii=False))
 
 
