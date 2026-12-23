@@ -1,0 +1,8 @@
+__pycache__/
+.pytest_cache/
+build/
+logs/
+data/*.npz
+data/real/
+web/node_modules/
+ml/artifacts/*.pt

@@ -1,0 +1,28 @@
+{
+ "instructions": 6138076,
+ "cycles": 8025080,
+ "inference_us": 33438,
+ "inference_us_min": 25575,
+ "stack_bytes": 336,
+ "first_call_us": 34426,
+ "xtensa_vs_python": "3/3",
+ "mix": {
+  "add": 1249852,
+  "l32i": 956549,
+  "l8ui": 805556,
+  "mull": 796362,
+  "addi": 680378,
+  "sub": 420569,
+  "srai": 407695,
+  "sext": 407221
+ },
+ "flash_bytes": 333563,
+ "flash_max": 1310720,
+ "ram_bytes": 93392,
+ "ram_max": 327680,
+ "warnings": [],
+ "platform": "esp32:esp32 3.3.8",
+ "model": "TinyCNN-v2-l-int8",
+ "mhz": 240,
+ "note": "cycles : code Xtensa exécuté par tools/xtensa.py (pipeline 7 étages, sans défaut de cache) ; à confirmer par micros() sur la carte"
+}

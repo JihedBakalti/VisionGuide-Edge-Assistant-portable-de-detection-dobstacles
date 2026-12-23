@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffc400">
+<title>VisionGuide — laboratoire virtuel</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
+</head>
+<body>
+<header>
+  <a class="logo" id="logo" href="#monde" aria-label="VisionGuide, retour au monde"></a>
+  <span class="by" id="by"></span>
+  <span class="grow"></span>
+  <button id="demo" class="primary"></button>
+  <div class="board-box"><span id="board" class="chip" data-state="off" role="status">Carte éteinte</span><button id="power" class="round"></button><button id="reset" class="round"></button></div>
+  <button id="sound" class="round" aria-pressed="false"></button>
+</header>
+<nav id="path" aria-label="Trajet de la donnée"><ol></ol></nav>
+<main id="stage">
+  <div id="media" hidden></div>
+  <canvas id="gl"></canvas>
+  <div class="pane" id="bench" aria-label="Établi électronique 3D">
+    <div class="bar top" id="benchbar"><div class="tools" id="tools"></div><div class="seg" id="benchviews" role="group" aria-label="Point de vue"></div></div>
+    <div class="plate" id="checklist"></div>
+    <div class="hint" id="hint" hidden></div>
+  </div>
+  <div class="pane" id="world" aria-label="Monde de test 3D">
+    <div class="bar top" id="worldbar"><div class="seg" id="sources" role="group" aria-label="Source d'images"></div><div class="seg" id="cams" role="group" aria-label="Point de vue"></div></div>
+    <div id="decision"><span class="pic"></span><strong>–</strong><span class="conf"></span><span class="truth"></span><a class="why" href="#modele">Pourquoi ?</a></div>
+    <ol class="steps" id="steps" hidden></ol>
+    <div class="plate" id="eye">
+      <figure><canvas id="px64" width="64" height="64"></canvas><figcaption>Caméra, 64×64</figcaption></figure>
+      <span class="mini-rail" aria-hidden="true"></span>
+      <figure><canvas id="px16" width="16" height="16"></canvas><figcaption>Envoyé, 16×16</figcaption></figure>
+      <div class="eye-side"><span>Distance</span><strong id="cm">–</strong><label for="fault">Objectif</label><select id="fault"></select><a href="#liaison">Voir la trame</a></div>
+    </div>
+    <div class="caption" id="caption" hidden></div>
+    <div class="plate" id="real" hidden></div>
+  </div>
+  <div id="panels"></div>
+  <div class="cover" id="other" hidden><div><h2>Une autre fenêtre pilote la carte</h2><p>Il n'y a qu'une carte virtuelle : une seule page à la fois lui envoie des images.</p><button class="primary" id="take">Reprendre la main ici</button></div></div>
+</main>
+<div id="offline"><div><div id="opening"></div><p id="opening-text">Démarrage de la carte virtuelle</p></div></div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

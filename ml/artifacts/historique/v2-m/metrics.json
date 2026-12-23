@@ -1,0 +1,200 @@
+{
+ "version": "TinyCNN-v2-m-int8",
+ "arch": "v2-m",
+ "input": [
+  16,
+  16,
+  1
+ ],
+ "params": 14909,
+ "macs": 372928,
+ "flash_model_bytes": 15781,
+ "gate": 0.75,
+ "seed": 42,
+ "images": {
+  "train": 96000,
+  "val": 3000,
+  "test": 4000,
+  "building": 4000
+ },
+ "baseline": {
+  "params": 1290,
+  "macs": 1285,
+  "test": {
+   "strict": 50.6,
+   "tolerant": 52.9,
+   "clear": 52.1
+  },
+  "building": {
+   "strict": 42.9,
+   "tolerant": 46.6,
+   "clear": 48.6
+  }
+ },
+ "teacher": {
+  "test": {
+   "strict": 93.7,
+   "tolerant": 96.1,
+   "clear": 96.1
+  },
+  "building": {
+   "strict": 88.8,
+   "tolerant": 94.4,
+   "clear": 94.2
+  }
+ },
+ "float": {
+  "test": {
+   "strict": 89.0,
+   "tolerant": 91.4,
+   "clear": 91.4
+  },
+  "building": {
+   "strict": 82.7,
+   "tolerant": 89.0,
+   "clear": 89.7
+  }
+ },
+ "int8": {
+  "test": {
+   "accuracy": 88.7,
+   "accuracy_tolerant": 91.57,
+   "coverage_at_gate": 78.88,
+   "accuracy_when_confident": 96.51,
+   "missed_hazard_as_free": 0.99,
+   "false_alarm_on_free": 3.22,
+   "per_class": {
+    "Voie libre": {
+     "precision": 80.2,
+     "recall": 86.0
+    },
+    "Escalier": {
+     "precision": 92.5,
+     "recall": 86.8
+    },
+    "Mur/Porte": {
+     "precision": 86.1,
+     "recall": 90.6
+    },
+    "Personne/Obstacle": {
+     "precision": 87.6,
+     "recall": 86.2
+    },
+    "AUTRE": {
+     "precision": 98.6,
+     "recall": 93.9
+    }
+   },
+   "confusion": [
+    [
+     688,
+     44,
+     29,
+     37,
+     2
+    ],
+    [
+     87,
+     694,
+     10,
+     9,
+     0
+    ],
+    [
+     22,
+     3,
+     725,
+     43,
+     7
+    ],
+    [
+     52,
+     4,
+     52,
+     690,
+     2
+    ],
+    [
+     9,
+     5,
+     26,
+     9,
+     751
+    ]
+   ]
+  },
+  "building": {
+   "accuracy": 82.23,
+   "accuracy_tolerant": 88.45,
+   "coverage_at_gate": 76.62,
+   "accuracy_when_confident": 95.14,
+   "missed_hazard_as_free": 2.03,
+   "false_alarm_on_free": 0.27,
+   "per_class": {
+    "Voie libre": {
+     "precision": 66.2,
+     "recall": 96.9
+    },
+    "Escalier": {
+     "precision": 97.0,
+     "recall": 55.9
+    },
+    "Mur/Porte": {
+     "precision": 83.1,
+     "recall": 91.5
+    },
+    "Personne/Obstacle": {
+     "precision": 79.9,
+     "recall": 74.1
+    },
+    "AUTRE": {
+     "precision": 99.6,
+     "recall": 92.8
+    }
+   },
+   "confusion": [
+    [
+     775,
+     2,
+     8,
+     15,
+     0
+    ],
+    [
+     194,
+     447,
+     61,
+     97,
+     1
+    ],
+    [
+     30,
+     4,
+     732,
+     33,
+     1
+    ],
+    [
+     161,
+     1,
+     44,
+     593,
+     1
+    ],
+    [
+     11,
+     7,
+     36,
+     4,
+     742
+    ]
+   ]
+  }
+ },
+ "c_vs_python": {
+  "vectors": 8502,
+  "identical": 8502,
+  "max_abs_error": 0
+ },
+ "train_seconds": 240
+}

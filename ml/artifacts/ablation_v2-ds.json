@@ -1,0 +1,17 @@
+{
+ "arch": "v2-ds",
+ "input": 16,
+ "params": 9141,
+ "macs": 114368,
+ "test": {
+  "strict": 84.2,
+  "tolerant": 86.9,
+  "clear": 86.9
+ },
+ "building": {
+  "strict": 79.4,
+  "tolerant": 85.8,
+  "clear": 87.0
+ },
+ "seconds": 75
+}

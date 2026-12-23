@@ -1,0 +1,17 @@
+{
+ "arch": "v2-m",
+ "input": 16,
+ "params": 14909,
+ "macs": 372928,
+ "test": {
+  "strict": 86.1,
+  "tolerant": 88.9,
+  "clear": 88.7
+ },
+ "building": {
+  "strict": 81.8,
+  "tolerant": 88.6,
+  "clear": 89.1
+ },
+ "seconds": 112
+}
