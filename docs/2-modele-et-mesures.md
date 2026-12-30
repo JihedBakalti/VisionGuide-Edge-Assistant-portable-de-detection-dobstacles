@@ -4,6 +4,39 @@ Modèle retenu : **TinyCNN-v2-l-int8**, 30 829 paramètres, 1 591 488 multiplica
 
 > Toutes ces mesures portent sur des images de synthèse. Elles ne disent pas encore ce que vaut le modèle sur de vraies photos.
 
+## Le réseau, couche par couche
+
+![Les couches du réseau et leurs réponses](modele.png)
+
+**Entrées** : une image 16×16 (valeurs de 0 à 127) et la distance du sonar (0 à 127 ; 127 = pas d'écho).
+
+| Couche | Sortie | Paramètres | Multiplications | Rôle |
+|---|---|---:|---:|---|
+| Convolution 3×3, 16 filtres | 16×16×16 | 160 | 36 864 | contours simples |
+| Convolution 3×3, 24 filtres, puis réduction par 2 | 8×8×24 | 3 480 | 884 736 | angles, marches |
+| Convolution 3×3, 32 filtres, puis réduction par 2 | 4×4×32 | 6 944 | 442 368 | formes |
+| Convolution 3×3, 48 filtres, puis réduction par 2 | 2×2×48 | 13 872 | 221 184 | ensembles |
+| Mise à plat **+ distance** | 193 | | | l'image et le sonar se rejoignent |
+| Couche dense | 32 | 6 208 | 6 176 | combine |
+| Couche dense | 5 | 165 | 160 | un score par classe |
+| **Total** | | **30 829** | **1 591 488** | |
+
+La colonne « rôle » est une façon de lire le réseau, pas une mesure. Chaque convolution est suivie d'une ReLU. La confiance vient d'un softmax sur les cinq scores.
+
+**Sur la carte, tout est entier** : poids sur 8 bits, sommes sur 32 bits. `model_inference.h` calcule deux produits en une seule multiplication, et déplie les poids en RAM au premier appel pour ne pas attendre la mémoire Flash.
+
+**Technologies** : PyTorch pour apprendre, NumPy pour le moteur de référence, C99 pour la carte.
+
+| Fichier (`ml/`) | Étape |
+|---|---|
+| `render_dataset.py` | fabriquer les images |
+| `train_teacher.py` | entraîner le professeur |
+| `train.py` | entraîner l'élève, enchaîner les étapes suivantes |
+| `qat.py` | passer en int8 |
+| `export_c.py` | écrire le C de la carte |
+| `verify_c.py` | comparer C et Python |
+| `../tools/measure_esp32.py`, `../tools/xtensa.py` | mesurer taille et cycles sur le vrai binaire |
+
 ## Méthode
 
 1. **Professeur** : un réseau convolutif qui voit l'image 64×64 complète. Trop gros pour la carte, il sert à enseigner.
@@ -122,6 +155,30 @@ Au premier passage, 135 des 143 images d'escalier ont été annoncées « Escali
 Le temps « danger vu → alerte » varie d'un passage à l'autre : c'est la médiane de quelques alertes seulement, une par danger. Retenir 135 à 200 ms.
 
 Si l'ordinateur est très chargé (trois navigateurs de test en même temps), la carte virtuelle peut prendre du retard et perdre des octets au démarrage. Seule sur le PC, elle n'en a perdu aucun en cinq redémarrages.
+
+### La vidéo de démonstration
+
+Film de 78 s relu dans la page comme n'importe quel fichier, image compressée en H.264, puis analysé par la carte virtuelle (`node tests/e2e.mjs film`). Deux passages, 1 178 et 1 176 images. Le bâtiment est celui que le modèle n'a jamais vu.
+
+| | 1ᵉʳ | 2ᵉ |
+|---|---:|---:|
+| Justesse avant vote, tolérante | 98,4 % | 98,5 % |
+| Justesse après vote, tolérante | 93,5 % | 93,5 % |
+| Justesse après vote, stricte | 92,4 % | 92,7 % |
+| Capteur → alerte (p95) | 62 ms | 66 ms |
+
+| Délai entre l'apparition du danger et son annonce | 1ᵉʳ | 2ᵉ |
+|---|---:|---:|
+| Personne au milieu du couloir | 220 ms | 284 ms |
+| Cartons au sol | 612 ms | 604 ms |
+| Porte fermée de l'amphi | 74 ms | 0 ms |
+| Escalier montant | 60 ms | 0 ms |
+| Escalier descendant | 0 ms | 0 ms |
+| Objectif masqué | 150 ms | 83 ms |
+
+Zéro : la carte annonçait déjà le danger quand la vérité terrain a basculé.
+
+Le vote fait baisser le score, et c'est voulu : quand la situation change, la carte passe un instant par AUTRE plutôt que d'annoncer trop vite une voie libre. Presque toutes les erreurs sont de ce type. Les 98 % avant vote dépassent la mesure du bâtiment inconnu (91,9 %), parce que le film suit un trajet normal, de face, alors que le jeu de test tire aussi des positions et des angles difficiles.
 
 ## À lire avant de citer ces chiffres
 

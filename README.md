@@ -28,7 +28,7 @@ La bande jaune en haut de l'écran suit le trajet d'une image, de la caméra à 
 
 | Arrêt | Actions |
 |---|---|
-| **Monde** | Marcher (ZQSD ou flèches), salir, masquer ou éblouir l'objectif, lancer la démonstration. Ou remplacer le monde par une **vidéo** ou la **webcam**. |
+| **Monde** | Marcher (ZQSD ou flèches), salir, masquer ou éblouir l'objectif, lancer la démonstration. Ou remplacer le monde par une **vidéo** (un film de démonstration est fourni) ou la **webcam**. |
 | **Liaison** | Chaque trame PC → carte et carte → PC, octet par octet, avec son contrôle XOR et le temps passé à chaque étape. Changer le débit du câble. |
 | **Carte** | Tirer un câble d'une borne à l'autre, débrancher, déplacer ou ajouter une pièce, annuler (Ctrl+Z). La liste de câblage dit ce qui manque ou ce qui est sur la mauvaise broche. Un court-circuit coupe l'USB, une LED sans résistance grille. Modifier `visionguide.ino`, compiler, téléverser ; les erreurs s'affichent sur la bonne ligne. Moniteur série. |
 | **Modèle** | Les couches du réseau, leurs activations en direct, les sorties et le vote. |
@@ -38,6 +38,22 @@ La bande jaune en haut de l'écran suit le trajet d'une image, de la caméra à 
 |---|---|
 | ![Carte](docs/carte.png) | ![Modèle](docs/modele.png) |
 | ![Liaison](docs/liaison.png) | ![Mesures](docs/mesures.png) |
+
+### Le film du projet
+
+[![Le film : la bande contourne la personne et le marcheur la suit](docs/film.jpg)](video/VisionGuide-le-film.mp4)
+
+`video/VisionGuide-le-film.mp4` : 2 min 20 pour présenter tout le projet, avec sa musique et ses textes, compréhensible sans le son. Une voix (ElevenLabs) pose le problème au début. Une bande de guidage jaune y mène du problème à la solution, puis d'une étape à l'autre : Monde, Liaison, Carte, Modèle, Parcours, Mesures. Le parcours est rejoué d'après un vrai passage enregistré, et l'application est filmée en direct. Direction artistique, storyboard et étapes pour le refaire : [video/DIRECTION.md](video/DIRECTION.md).
+
+### La vidéo de démonstration
+
+Le bouton **Vidéo** lance `web/public/demo/parcours.mp4` : 78 secondes filmées par la caméra de poitrine pendant le parcours, avec six boutons pour aller droit à chaque situation. La distance et la bonne réponse de chaque image sont enregistrées à côté (`parcours.json`), ce qui permet d'afficher « C'est juste » et de mesurer.
+
+Rejouée en entier dans la page et analysée par la carte : les six situations sont annoncées, 93,5 % de réponses justes après vote (92,4 % sans tolérance), 95 % des images en moins de 70 ms. **C'est un film du simulateur, pas du monde réel** : il montre la chaîne complète, il ne prouve pas l'objectif O1.
+
+**Ouvrir ma vidéo** accepte vos propres films : MP4 (H.264) ou WebM, à hauteur de poitrine. Sans capteur de distance, celle-ci se règle à la main. `python tools/demo_video.py` retourne le film.
+
+La **webcam** demande Chrome ou Edge : les navigateurs intégrés à d'autres applications bloquent souvent les caméras.
 
 ## Architecture
 
@@ -72,10 +88,18 @@ flowchart LR
 
 ## Documentation
 
-- [Les données](docs/1-donnees.md) : fabrication, étiquetage, versions, collecte réelle
-- [Le modèle et ses mesures](docs/2-modele-et-mesures.md) : méthode, comparaisons, matrices de confusion, limites
-- [Journal du projet](docs/3-journal.md) : approches, pannes, corrections, pistes abandonnées
-- [L'interface](docs/4-interface.md) : direction artistique, navigation, logo
+**[Guide du projet, partie par partie](docs/README.md)** : le point de départ. Schéma complet, trajet d'une image, technologies et raisons des choix.
+
+| Partie | Document | Construite avec |
+|---|---|---|
+| Le laboratoire : établi, circuit, carte, programme | [5-laboratoire](docs/5-laboratoire.md) | three.js, NumPy, C++, Arduino |
+| Le monde 3D : bâtiment, caméra, sonar, parcours | [6-monde-3d](docs/6-monde-3d.md) | three.js, TypeScript |
+| Le modèle et ses mesures | [2-modele-et-mesures](docs/2-modele-et-mesures.md) | PyTorch, C99 |
+| Les données | [1-donnees](docs/1-donnees.md) | three.js, Python |
+| Le serveur et la liaison série | [7-serveur-et-liaison](docs/7-serveur-et-liaison.md) | FastAPI, WebSocket |
+| L'interface et le logo | [4-interface](docs/4-interface.md) | TypeScript, CSS |
+| Journal : pannes, corrections, pistes abandonnées | [3-journal](docs/3-journal.md) | |
+| Le film | [DIRECTION](video/DIRECTION.md) | JavaScript, Python |
 
 ## Le modèle
 
@@ -141,7 +165,7 @@ python -X utf8 -m pytest -q tests
 node tests/e2e.mjs parcours
 ```
 
-Le premier teste circuit, protocole, carte, serveur et modèle. Le second pilote un vrai navigateur ; scénarios : `navigation`, `accessibilite`, `parcours`, `cablage`, `code`, `sources`, `departs`.
+Le premier teste circuit, protocole, carte, serveur et modèle. Le second pilote un vrai navigateur ; scénarios : `navigation`, `accessibilite`, `clics`, `boutons`, `parcours`, `cablage`, `code`, `sources`, `film`, `departs`.
 
 ## Passer à une vraie carte
 
@@ -170,7 +194,8 @@ virtual_esp32/          cœur Arduino pour PC : horloge, UART, GPIO, PWM, HC-SR0
 server/                 passerelle, circuit, carte, mesures, API
 web/                    interface 3D (three.js, TypeScript)
 ml/                     rendu des données, entraînement, quantification, export C99
-tools/                  mesure du binaire ESP32, interpréteur Xtensa
+tools/                  mesure du binaire ESP32, interpréteur Xtensa, tournage du film, logo
 tests/                  pytest et essais dans le navigateur
-docs/                   données, mesures, journal, interface
+docs/                   guide du projet et un document par partie
+video/                  le film de présentation et sa fabrication
 ```
