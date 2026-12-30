@@ -4,6 +4,7 @@ import { Building, LAYER_CEILING, LAYER_HELPER } from './building';
 import { Truth, groundTruth, rng, sonar } from './geometry';
 import { DEFAULT_OPTICS, EdgeCamera, Fault, isp } from './sensor';
 import { Walker } from './walker';
+import { keepClicks } from '../ui/dom';
 
 export type CamMode = 'suivre' | 'plan' | 'poitrine';
 
@@ -23,7 +24,7 @@ export class WorldView {
   constructor(readonly renderer: THREE.WebGLRenderer, pane: HTMLElement) {
     this.eye.camera.layers.enable(LAYER_CEILING); this.first.layers.enable(LAYER_CEILING);
     this.camera.layers.enable(LAYER_HELPER);
-    this.controls = new OrbitControls(this.camera, pane);
+    keepClicks(pane); this.controls = new OrbitControls(this.camera, pane);
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.1, minDistance: 1.8, maxDistance: 45, maxPolarAngle: 1.42 });
     this.controls.addEventListener('start', () => { this.touched = performance.now(); });
     this.controls.addEventListener('end', () => { this.touched = performance.now(); });

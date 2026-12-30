@@ -28,6 +28,7 @@ export class MetricsPanel {
         h('details', {}, h('summary', {}, 'Voir les valeurs'), h('table', { class: 'spec' }, h('thead', {}, h('tr', {}, ...['Modèle', 'Paramètres', 'Multiplications', 'Scènes de test', 'Bâtiment inconnu'].map((t) => h('th', {}, t)))), this.models)), h('p', { class: 'muted' }, "Même durée d'entraînement pour toutes (13 époques), avant quantification.")));
     new ResizeObserver(() => this.drawPlot()).observe(this.plot); void this.refresh();
   }
+  private rows = new Map<string, { value: HTMLElement; state: HTMLElement; note: string; ok: boolean | null | undefined }>();
   async refresh(): Promise<void> { try { this.report = await (await fetch('/api/report')).json(); this.draw(); this.drawPlot(); } catch { /* the server is not there yet */ } }
   metrics(m: Msg): void { this.live = m; if (this.root.offsetParent) this.draw(); }
   latency(st: number[]): void {
@@ -55,7 +56,14 @@ export class MetricsPanel {
     rows.push(['C identique à Python', '100 %', l?.checked ? `${nb((100 * l.identical) / l.checked, l.identical === l.checked ? 0 : 2)} %` : '–', l?.checked ? l.identical === l.checked : null, 'modele']);
     rows.push(['Fausses alertes', '≤ 3 en 10 min', l?.false_per_10min != null ? nb(l.false_per_10min, 1) : 'après 30 s', l?.false_per_10min != null ? l.false_per_10min <= 3 : null, 'monde', l ? `${l.false_alarms} en ${nb(l.active_s, 0)} s` : undefined]);
     const done = rows.filter((q) => q[3] != null), good = done.filter((q) => q[3]).length; this.title.textContent = `${good} exigence${good > 1 ? 's' : ''} atteinte${good > 1 ? 's' : ''} sur ${rows.length}${done.length < rows.length ? `, ${rows.length - done.length} en cours de mesure` : ''}`;
-    this.table.replaceChildren(...rows.map(([a, b, c, ok, where, note]) => { const tr = h('tr', {}, h('td', {}, h('a', { href: `#${where}` }, a)), h('td', {}, b), h('td', { class: 'num' }, c), h('td', { class: ok == null ? 'muted' : ok ? 'good' : 'bad' }, ok == null ? 'en cours' : icon(ok ? 'check' : 'cross') as unknown as Node, ok == null ? '' : ok ? 'oui' : 'non')); if (note) hint(tr, () => note); return tr; }));
+    // rows are kept and updated in place: rebuilding them while the mouse is down would lose the click
+    if (rows.map((q) => q[0]).join() !== [...this.rows.keys()].join()) {
+      this.rows.clear(); this.table.replaceChildren(...rows.map(([a, b, , , where]) => { const value = h('td', { class: 'num' }), state = h('td'), row = { value, state, note: '', ok: undefined as boolean | null | undefined }, tr = h('tr', {}, h('td', {}, h('a', { href: `#${where}` }, a)), h('td', {}, b), value, state); hint(tr, () => row.note || a); this.rows.set(a, row); return tr; }));
+    }
+    for (const [a, , c, ok, , note] of rows) {
+      const r = this.rows.get(a)!; r.note = note ?? ''; if (r.value.textContent !== c) r.value.textContent = c; if (r.ok === ok) continue; r.ok = ok;
+      r.state.className = ok == null ? 'muted' : ok ? 'good' : 'bad'; r.state.replaceChildren(ok == null ? 'en cours' : icon(ok ? 'check' : 'cross'), ok == null ? '' : ok ? 'oui' : 'non');
+    }
 
     const cm: number[][] = l?.confusion ?? Array.from({ length: 5 }, () => [0, 0, 0, 0, 0]);
     this.matrix.replaceChildren(h('tr', {}, h('th'), ...SHORT.map((n, i) => h('th', { title: n }, sign(i), h('span', { class: 'sr' }, n)))), ...cm.map((row, i) => { const sum = row.reduce((a, b) => a + b, 0); return h('tr', {}, h('th', {}, SHORT[i]), ...row.map((v, j) => { const f = sum ? v / sum : 0, td = h('td', { style: `background:color-mix(in oklab, var(--encre) ${Math.round(f * 92)}%, var(--fond));color:${f > 0.45 ? '#fff' : 'var(--encre)'}` }, v ? nb(v) : ''); hint(td, () => `${SHORT[i]} annoncé comme ${SHORT[j]} : ${nb(v)} (${nb(f * 100, 0)} %)`); return td; })); }));

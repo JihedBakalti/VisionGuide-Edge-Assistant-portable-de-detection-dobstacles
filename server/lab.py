@@ -273,6 +273,7 @@ class Lab:
         elif kind == "baud" and int(msg["value"]) in (9600, 57600, 115200, 230400, 460800, 921600):
             self.baud = int(msg["value"])
             self.board.send(f"U {self.baud}")
+            self.push(t="baud", value=self.baud)
         elif kind == "metrics.reset":
             self.metrics.reset()
             self.push(t="metrics", **self.metrics.summary())

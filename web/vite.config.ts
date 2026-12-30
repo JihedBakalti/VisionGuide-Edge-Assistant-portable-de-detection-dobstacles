@@ -6,7 +6,7 @@ export default defineConfig({
     outDir: 'dist',
     target: 'es2022',
     chunkSizeWarningLimit: 1500,
-    rollupOptions: { input: { main: 'index.html', datagen: 'datagen.html' } },
+    rollupOptions: { input: { main: 'index.html', datagen: 'datagen.html', film: 'film.html' } },
   },
   server: {
     port: 5173,

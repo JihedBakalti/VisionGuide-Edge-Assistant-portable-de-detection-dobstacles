@@ -6,3 +6,11 @@ data/*.npz
 data/real/
 web/node_modules/
 ml/artifacts/*.pt
+video/plans/
+video/captures/
+video/stills/
+video/out/
+
+# anciennes versions des miniatures : seule la dernière est gardée ici
+video/VisionGuide-miniature.jpg
+video/VisionGuide-miniature-v2*.jpg

@@ -2,3 +2,4 @@
 torch>=2.5        # entraînement seulement ; version CUDA conseillée : https://pytorch.org
 pytest>=8
 httpx>=0.27
+imageio-ffmpeg      # tournage du film de démonstration (tools/demo_video.py)

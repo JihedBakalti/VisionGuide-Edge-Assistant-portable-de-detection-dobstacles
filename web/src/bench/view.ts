@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { keepClicks } from '../ui/dom';
 import { BOARD_TOP, HOLES, PLUGGABLE, Part, Store, WIRE_COLORS, Wire, partName, settle, snap, strip, terminalAt, terminalName } from './circuit';
 import { Visual, laptop, visual } from './meshes';
 
@@ -62,7 +63,7 @@ export class Bench {
     this.net = new THREE.InstancedMesh(new THREE.CircleGeometry(0.09, 16).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc400 }), 60); this.net.count = 0; this.net.frustumCulled = false;
     this.box.visible = false; this.scene.add(this.ring, this.ringB, this.net, this.box);
 
-    this.controls = new OrbitControls(this.camera, pane);
+    keepClicks(pane); this.controls = new OrbitControls(this.camera, pane);
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.12, minDistance: 9, maxDistance: 75, maxPolarAngle: 1.45, zoomToCursor: true });
     this.view('trois-quarts', true);
     this.badges = document.createElement('div'); this.badges.className = 'badges'; pane.appendChild(this.badges);

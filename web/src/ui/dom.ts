@@ -4,6 +4,8 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Attrs = 
 }
 export function s(tag: string, attrs: Attrs = {}, ...kids: (Node | string)[]): SVGElement { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); set(e, attrs); e.append(...kids); return e; }
 function set(e: Element, attrs: Attrs): void { for (const [k, v] of Object.entries(attrs)) { if (v === undefined || v === false) continue; if (typeof v === 'function') e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : String(v)); } }
+/** A 3D view captures the pointer to rotate, which steals the click from the buttons lying on it. To call before OrbitControls is created. */
+export function keepClicks(pane: HTMLElement): void { pane.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('button, a, input, select, label, summary')) e.stopImmediatePropagation(); }); }
 export const $ = <T extends HTMLElement = HTMLElement>(q: string): T => document.querySelector<T>(q)!;
 export const nb = (v: number, d = 0): string => v.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
 export const ms = (v: number | null | undefined): string => (v == null ? '–' : `${nb(v, v < 10 ? 1 : 0)} ms`);

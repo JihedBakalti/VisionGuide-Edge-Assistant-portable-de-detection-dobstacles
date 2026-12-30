@@ -7,7 +7,7 @@ import { Store, WIRE_COLORS, reference, unplugged } from './bench/circuit';
 import { Bench, Io, Issue } from './bench/view';
 import { Speaker } from './io/audio';
 import { Link, Telemetry, bytes } from './io/link';
-import { Media } from './io/media';
+import { Media, MediaError } from './io/media';
 import { CodePanel } from './ui/code';
 import { BenchShot, Path, Rect, STOPS, Stop, place } from './nav';
 import interCon from './brand/intercon-compact.svg?raw';
@@ -114,24 +114,41 @@ function drawChecklist(): void {
 // ------------------------------------------------------------------ world tools
 const drawSource = seg<Source>($('#sources'), [['monde', 'Monde 3D'], ['video', 'Vidéo'], ['webcam', 'Webcam']], () => source, (v) => { void setSource(v); });
 seg<CamMode>($('#cams'), [['suivre', 'Suivre'], ['plan', 'Plan'], ['poitrine', 'Caméra']], () => world.mode, (v) => { world.setMode(v); world.controls.enabled = mainPane === 'world' && v !== 'poitrine'; });
-const pickFile = h('input', { type: 'file', accept: 'video/*', onchange: () => { const f = pickFile.files?.[0]; if (f) void media.file(f).then(() => { note.textContent = ''; }).catch(() => { note.textContent = 'Cette vidéo ne peut pas être lue par le navigateur.'; }); } });
-const note = h('p', {}); mediaBox.append(note);
+const pickFile = h('input', { type: 'file', accept: 'video/*', hidden: true, onchange: () => { const f = pickFile.files?.[0]; if (f) void open('video', () => media.file(f)); } }); document.body.append(pickFile);
+const note = h('p', { role: 'status' }); mediaBox.append(note);
+const WHY: Record<MediaError, [video: string, webcam: string]> = {
+  refused: ['', `Ce navigateur bloque la webcam. Autorisez la caméra pour cette page, ou ouvrez ${location.origin} dans Chrome ou Edge.`], absent: ['La vidéo de démonstration est introuvable (web/dist/demo).', "Aucune webcam n'est branchée."],
+  busy: ['', 'La webcam ne répond pas. Une autre application (Teams, Zoom…) l\'utilise peut-être.'], unreadable: ['Ce navigateur ne sait pas lire cette vidéo. Exportez-la en MP4 (H.264) ; les vidéos d\'iPhone sont souvent en HEVC.', ''],
+};
+let failure: MediaError | null = null, fence = 0;
+/** Another source of images: answers to the images already sent no longer describe what is on screen. */
+function forget(): void { fence = seq; latest = null; drawDecision(); cmBox.textContent = '–'; for (const c of [px64, $<HTMLCanvasElement>('#px16')]) c.getContext('2d')!.clearRect(0, 0, c.width, c.height); }
+/** Opens a video or the webcam, and says plainly why when there is no image. */
+async function open(v: 'video' | 'webcam', start: () => Promise<MediaError | null>): Promise<void> {
+  failure = null; note.textContent = v === 'webcam' ? 'Autorisez la caméra dans la fenêtre du navigateur…' : 'Ouverture de la vidéo…'; const opening = start(); forget(); drawReal();      // start() has already closed the previous source
+  const e = await opening; if (source !== v) return; failure = e; if (e) drawDecision(); note.textContent = e ? WHY[e][v === 'video' ? 0 : 1] : ''; drawReal();
+}
 async function setSource(v: Source): Promise<void> {
-  source = v; stage.dataset.source = v === 'monde' ? 'monde' : 'media'; mission.stop(); media.stop(); mediaBox.hidden = v === 'monde'; missionKey = ''; $('#cams').hidden = v !== 'monde'; $('#real').hidden = v === 'monde'; note.textContent = ''; drawSource(); drawReal(); drawMission();
-  if (v === 'video') { note.textContent = 'Choisissez une vidéo filmée à hauteur de poitrine (MP4 ou WebM).'; pickFile.value = ''; pickFile.click(); }
-  if (v === 'webcam') await media.webcam().catch((e: Error) => { note.textContent = e.name === 'NotAllowedError' ? "L'accès à la webcam a été refusé." : 'Aucune webcam disponible.'; });
+  source = v; stage.dataset.source = v === 'monde' ? 'monde' : 'media'; mission.stop(); media.stop(); mediaBox.hidden = v === 'monde'; missionKey = ''; $('#cams').hidden = v !== 'monde'; $('#real').hidden = v === 'monde'; note.textContent = ''; drawSource(); drawMission();
+  if (v === 'monde') forget(); else await open(v, () => (v === 'video' ? media.demo() : media.webcam()));
 }
 /** Own controls: the video lies under the 3D canvas, out of reach of the pointer. A paused image is still analysed. */
 const videoPlay = h('button', { onclick: () => { if (media.video.paused) void media.video.play(); else media.video.pause(); } }), videoSeek = h('input', { type: 'range', min: 0, max: 1000, value: 0, oninput: () => { if (Number.isFinite(media.video.duration)) media.video.currentTime = (Number(videoSeek.value) / 1000) * media.video.duration; } });
 const drawVideo = () => { const p = media.video.paused; videoPlay.replaceChildren(icon(p ? 'play' : 'pause'), p ? 'Lecture' : 'Pause'); }; media.video.onplay = media.video.onpause = drawVideo; drawVideo();
 media.video.ontimeupdate = () => { if (Number.isFinite(media.video.duration) && document.activeElement !== videoSeek) videoSeek.value = String((media.video.currentTime / media.video.duration) * 1000); };
 const kept: { image: Uint8Array | null } = { image: null };
+const clock = (t: number): string => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
 function drawReal(): void {
   const box = $('#real'); if (source === 'monde') return;
   const out = h('output', {}, manualCm ? `${manualCm} cm` : "pas d'écho"), range = h('input', { type: 'range', min: 0, max: 400, step: 5, value: manualCm, oninput: () => { manualCm = Number(range.value); out.textContent = manualCm ? `${manualCm} cm` : "pas d'écho"; } });
-  const kids: Node[] = [h('label', {}, h('span', {}, 'Distance simulée : ', out), range)];
-  if (source === 'video') kids.push(h('label', {}, 'Position dans la vidéo', videoSeek), videoPlay, h('button', { onclick: () => pickFile.click() }, 'Choisir une autre vidéo'));
+  const kids: Node[] = [], another = (t: string, cls = '') => h('button', { class: cls, onclick: () => { pickFile.value = ''; pickFile.click(); } }, t);
+  if (source === 'video' && media.track) {
+    const jump = media.track.chapters.map((c) => h('button', { onclick: () => { media.video.currentTime = c.t; void media.video.play(); } }, h('span', { class: 'num' }, clock(c.t)), c.title));
+    kids.push(h('strong', {}, 'Vidéo de démonstration'), h('div', { class: 'jumps' }, ...jump), h('label', {}, 'Position dans la vidéo', videoSeek), h('div', { class: 'pair' }, videoPlay, another('Ouvrir ma vidéo')));
+  } else if (source === 'video') kids.push(h('label', {}, h('span', {}, 'Distance simulée : ', out), range), h('label', {}, 'Position dans la vidéo', videoSeek), videoPlay, another('Ouvrir une autre vidéo'), h('button', { onclick: () => { void open('video', () => media.demo()); } }, 'Vidéo de démonstration'));
+  else if (failure) kids.push(h('button', { class: 'primary', onclick: () => { void open('webcam', () => media.webcam()); } }, 'Réessayer la webcam'), h('button', { onclick: () => { void setSource('video'); } }, 'Utiliser une vidéo'));
   else {
+    kids.push(h('label', {}, h('span', {}, 'Distance simulée : ', out), range));
     const cls = h('select', {}, ...CLASSES.map((c, i) => h('option', { value: i }, c))), who = h('input', { placeholder: 'ex. etudiant1', value: localStorage.getItem('vg-who') ?? '' }), where = h('input', { placeholder: 'ex. couloir_B', value: localStorage.getItem('vg-where') ?? '' }), info = h('span', { class: 'muted' }, 'Collecte S5 : images 64×64 dans data/real.');
     const save = h('button', { class: 'primary', onclick: () => { if (!kept.image) return; localStorage.setItem('vg-who', who.value); localStorage.setItem('vg-where', where.value); const q = new URLSearchParams({ label: cls.value, person: who.value || 'inconnu', place: where.value || 'inconnu', distance: String(manualCm) }); void fetch(`/api/samples?${q}`, { method: 'POST', body: kept.image.slice() as unknown as BodyInit }).then((r) => r.json()).then((r) => { info.textContent = `Enregistré. Par classe : ${r.counts.join(' · ')}`; }).catch(() => { info.textContent = "L'image n'a pas été enregistrée."; }); } }, "Enregistrer l'image");
     kids.push(h('label', {}, 'Classe réelle', cls), h('label', {}, 'Personne', who), h('label', {}, 'Lieu', where), save, info);
@@ -184,16 +201,16 @@ link.on('io', (m) => {
 });
 /** Beeps have gaps: what was heard stays true for a moment; AUTRE only beeps once per second. */
 const felt = (): Felt => (performance.now() - heardAt < (heard === AUTRE ? 1150 : 620) ? heard : null);
-link.on('building', () => code.building()); link.on('build', (m) => code.result(m as never)); link.on('serial', (m) => code.print(m.us, m.line, m.kind));
-link.on('packet', (m) => { bench.pulse(1); gray($<HTMLCanvasElement>('#px16'), bytes(m.px), 16, 16, 127); linkPanel.packet(m); model.packet(m); drawPc(m.px); });
-link.on('telemetry', (m) => { const t = m as unknown as Telemetry; latest = t; bench.pulse(-1); drawDecision(); drawLatency(t); linkPanel.telemetry(t); model.telemetry(t); });
+link.on('baud', (m) => linkPanel.setBaud(m.value as number)); link.on('building', () => code.building()); link.on('build', (m) => code.result(m as never)); link.on('serial', (m) => code.print(m.us, m.line, m.kind));
+link.on('packet', (m) => { bench.pulse(1); if (source === 'monde' || media.ready) gray($<HTMLCanvasElement>('#px16'), bytes(m.px), 16, 16, 127); linkPanel.packet(m); model.packet(m); drawPc(m.px); });
+link.on('telemetry', (m) => { const t = m as unknown as Telemetry; if (t.seq <= fence) return; latest = t; bench.pulse(-1); drawDecision(); drawLatency(t); linkPanel.telemetry(t); model.telemetry(t); });
 link.on('metrics', (m) => { metrics.metrics(m); model.metrics(m); });
 
 const card = $('#decision'); let cardKey = '';
 function drawDecision(): void {
-  const t = latest, [pic, name, conf, truth] = [...card.children] as HTMLElement[], c = t ? t.decision : AUTRE, k = `${!!t}${c}`;
-  if (k !== cardKey) { cardKey = k; card.style.setProperty('--k', CLASS_CSS[c]); card.style.setProperty('--kt', CLASS_TEXT[c]); pic.replaceChildren(sign(c)); name.textContent = t ? CLASSES[c] : 'Carte muette'; name.dataset.short = t ? SHORT[c] : 'Muette'; }
-  if (!t) { conf.textContent = 'aucune réponse reçue'; truth.textContent = ''; return; }
+  const t = latest, [pic, name, conf, truth] = [...card.children] as HTMLElement[], c = t ? t.decision : AUTRE, idle = source !== 'monde' && !media.ready, k = `${!!t}${c}${idle}`;
+  if (k !== cardKey) { cardKey = k; card.style.setProperty('--k', CLASS_CSS[c]); card.style.setProperty('--kt', CLASS_TEXT[c]); pic.replaceChildren(sign(c)); name.textContent = t ? CLASSES[c] : idle ? "Pas d'image" : 'Carte muette'; name.dataset.short = t ? SHORT[c] : idle ? "Pas d'image" : 'Muette'; }
+  if (!t) { conf.textContent = idle ? 'rien à analyser' : 'aucune réponse reçue'; truth.textContent = ''; return; }
   conf.textContent = `sûre à ${nb(t.confidence * 100)} %`; if (t.truth == null) { truth.textContent = ''; return; }
   const ok = t.decision === t.truth || (t.ambiguous && t.decision === t.alt); truth.textContent = ok ? 'C\'est juste' : `En réalité : ${CLASSES[t.truth]}`;
 }
@@ -234,7 +251,7 @@ function paint(pane: HTMLElement, scene: THREE.Scene, cam: THREE.PerspectiveCame
 let before = performance.now(), due = 0, benchShadow = 0; const px64 = $<HTMLCanvasElement>('#px64'), cmBox = $('#cm');
 function capture(): void {
   const t0 = performance.now(); let image: Uint8Array, cm: number, truth = null;
-  if (source === 'monde') { renderer.shadowMap.needsUpdate = !!worldPane.hidden; const c = world.capture(); image = c.image; cm = c.cm; truth = c.truth; if (world.fault !== 'none') truth = { label: AUTRE, alt: AUTRE, ambiguous: false }; } else { if (!media.ready) return; image = media.capture(); cm = manualCm; kept.image = image; }
+  if (source === 'monde') { renderer.shadowMap.needsUpdate = !!worldPane.hidden; const c = world.capture(); image = c.image; cm = c.cm; truth = c.truth; if (world.fault !== 'none') truth = { label: AUTRE, alt: AUTRE, ambiguous: false }; } else { if (!media.ready) return; const r = media.recorded; image = media.capture(); cm = r ? r.cm : manualCm; truth = r ? r.truth : null; kept.image = image; }
   link.frame(++seq, image, cm, performance.now() - t0, truth); gray(px64, image, 64, 64, 255); cmBox.textContent = cm > 0 ? `${nb(cm)} cm` : "pas d'écho";
 }
 function frame(now: number): void {
@@ -250,4 +267,4 @@ goTo(fromHash(), false); layout(); drawTools(); drawChecklist(); drawDecision();
 for (let i = 0; i < 3; i++) world.capture();      // compile the shaders before the first measured frame
 link.connect(); requestAnimationFrame(frame);
 /** Used by the automated browser check. */
-Object.assign(window, { vg: { bench, groundTruth, world, mission, store, link, START_Z, get stop() { return stop; }, get latest() { return latest; }, get io() { return io; } } });
+Object.assign(window, { vg: { bench, groundTruth, world, mission, store, link, START_Z, get stop() { return stop; }, get latest() { return latest; }, media, get io() { return io; } } });

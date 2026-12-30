@@ -1,5 +1,7 @@
 """Le serveur du PC : accès réservé à cette machine, et une image qui fait l'aller-retour complet."""
+import json
 import time
+from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -86,6 +88,27 @@ def test_aller_retour(client, reference):
         assert t["distance"] == pytest.approx(100, abs=1) and len(t["logits"]) == 5 and sum(t["probs"]) == pytest.approx(1, abs=0.01)
         assert t["stages"]["uart"] == pytest.approx(FRAME_BYTES * 10_000 / 115200, abs=0.01) and 20 < t["total"] < 300
         assert lab.metrics.checked == lab.metrics.identical >= 4
+
+
+def test_vitesse_du_cable(client):
+    """La page doit apprendre la vitesse retenue : sans réponse, le bouton semble ne rien faire."""
+    with client.websocket_connect("/ws", headers={"host": HOTE, "origin": URL}) as ws:
+        for v in (921600, 115200):
+            ws.send_json({"t": "baud", "value": v})
+            assert lire(ws, lambda m: m["t"] == "baud")["value"] == v == lab.baud
+        ws.send_json({"t": "baud", "value": 1234})             # vitesse inconnue : ignorée
+        ws.send_json({"t": "metrics.reset"})
+        lire(ws, lambda m: m["t"] == "metrics" and m["frames"] == 0)
+        assert lab.baud == 115200
+
+
+def test_video_de_demonstration():
+    """Le film et sa bande de vérité vont ensemble : une distance et une bonne réponse par image, six situations."""
+    dossier = Path(__file__).resolve().parents[1] / "web" / "dist" / "demo"
+    b = json.loads((dossier / "parcours.json").read_text(encoding="utf-8"))
+    assert (dossier / "parcours.mp4").stat().st_size > 1e6
+    assert len(b["cm"]) == len(b["truth"]) > 60 * b["fps"] and len(b["chapters"]) == 6
+    assert all(0 <= c <= 400 for c in b["cm"]) and {t[0] for t in b["truth"]} == {0, 1, 2, 3, 4}
 
 
 def test_message_invalide(client):
