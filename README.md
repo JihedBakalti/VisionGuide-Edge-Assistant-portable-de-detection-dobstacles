@@ -41,9 +41,11 @@ La bande jaune en haut de l'écran suit le trajet d'une image, de la caméra à 
 
 ### Le film du projet
 
-[![Le film : la bande contourne la personne et le marcheur la suit](docs/film.jpg)](video/VisionGuide-le-film.mp4)
+[![Le film : la bande contourne la personne et le marcheur la suit](docs/film.jpg)](https://youtu.be/bqCBvHKB0Ps)
 
-`video/VisionGuide-le-film.mp4` : 2 min 20 pour présenter tout le projet, avec sa musique et ses textes, compréhensible sans le son. Une voix (ElevenLabs) pose le problème au début. Une bande de guidage jaune y mène du problème à la solution, puis d'une étape à l'autre : Monde, Liaison, Carte, Modèle, Parcours, Mesures. Le parcours est rejoué d'après un vrai passage enregistré, et l'application est filmée en direct. Direction artistique, storyboard et étapes pour le refaire : [video/DIRECTION.md](video/DIRECTION.md).
+**[Voir le film sur YouTube](https://youtu.be/bqCBvHKB0Ps)** (2 min 20), ou ouvrir le fichier [video/VisionGuide-le-film.mp4](video/VisionGuide-le-film.mp4).
+
+Il présente tout le projet, avec sa musique et ses textes, compréhensible sans le son. Une voix de synthèse (ElevenLabs, elevenlabs.io) pose le problème au début. Une bande de guidage jaune y mène du problème à la solution, puis d'une étape à l'autre : Monde, Liaison, Carte, Modèle, Parcours, Mesures. Le parcours est rejoué d'après un vrai passage enregistré, et l'application est filmée en direct. Direction artistique, storyboard et étapes pour le refaire : [video/DIRECTION.md](video/DIRECTION.md).
 
 ### La vidéo de démonstration
 
@@ -99,7 +101,7 @@ flowchart LR
 | Le serveur et la liaison série | [7-serveur-et-liaison](docs/7-serveur-et-liaison.md) | FastAPI, WebSocket |
 | L'interface et le logo | [4-interface](docs/4-interface.md) | TypeScript, CSS |
 | Journal : pannes, corrections, pistes abandonnées | [3-journal](docs/3-journal.md) | |
-| Le film | [DIRECTION](video/DIRECTION.md) | JavaScript, Python |
+| Le film ([YouTube](https://youtu.be/bqCBvHKB0Ps)) | [DIRECTION](video/DIRECTION.md) | JavaScript, Python |
 
 ## Le modèle
 

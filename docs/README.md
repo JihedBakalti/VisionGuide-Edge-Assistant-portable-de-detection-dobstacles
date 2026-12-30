@@ -101,7 +101,7 @@ Une bande jaune, inspirée des bandes de guidage pour aveugles, suit le trajet d
 **Construit avec** pytest et Node.js. **Code** : `tests/`.
 
 ### 10. Le film
-2 min 20 pour présenter le projet, monté et sonorisé par programme.
+2 min 20 pour présenter le projet, monté et sonorisé par programme. **[Le voir sur YouTube](https://youtu.be/bqCBvHKB0Ps)**
 **Code** : `video/`. **Détails** : [Direction du film](../video/DIRECTION.md)
 
 ## Les technologies, et pourquoi
