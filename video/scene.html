@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8"><title>VisionGuide, le film</title>
+<link rel="stylesheet" href="moteur/studio.css">
+<style>
+@font-face{font-family:"AH Next";src:url("../web/node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");font-weight:200 800}
+@font-face{font-family:"AH Mono";src:url("../web/node_modules/@fontsource-variable/atkinson-hyperlegible-mono/files/atkinson-hyperlegible-mono-latin-wght-normal.woff2") format("woff2");font-weight:200 800}
+canvas.plein{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.fond{position:absolute;inset:0}
+.fen{position:absolute;overflow:hidden;border-radius:20px;background:#fff;box-shadow:0 0 0 6px #fff,0 26px 60px -18px rgba(11,12,18,.34)}
+.fen canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.rise{font-weight:760;letter-spacing:-.024em;line-height:1.08}
+.rise.fin{font-weight:460;letter-spacing:-.005em}
+.logo{position:absolute;color:#fff}.logo svg{display:block;width:100%;height:100%;overflow:visible}
+.etiq{position:absolute;font:650 34px/1 "AH Next";color:#0b0c12;background:#fff;border-radius:16px;padding:16px 22px 17px;white-space:nowrap;transform-origin:0 50%}
+</style>
+<body>
+<script src="build/donnees.js"></script>
+<script src="moteur/studio.js"></script>
+<script src="ouverture.js"></script>
+<script src="film.js"></script>
+</body></html>

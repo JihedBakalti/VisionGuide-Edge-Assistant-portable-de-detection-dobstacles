@@ -74,6 +74,29 @@ Lors d'un des derniers essais, le parcours s'est terminé à 5 sur 6 : « aucune
 - **Mesure** : 30 départs simulés en accéléré, une seconde d'écart, avec le délai de réaction de la vraie carte. 2 échouaient. Avec une carte idéale répondant en 0,2 s, aucun : un essai trop optimiste n'aurait rien vu.
 - **Correction** : les passants repartent du même endroit à chaque démonstration, et quelqu'un qui coupe la route fait attendre le piéton sans compter comme l'obstacle prévu. 30 sur 30 depuis, passants décalés compris. L'essai `departs` le vérifie.
 
+### Des boutons qui ne répondaient pas
+
+Signalé en utilisant l'application : **Vidéo** et **Webcam**, puis **Établi**, **Dessus** et **Puce**, ne faisaient rien. Tous les boutons posés sur une vue 3D étaient touchés.
+
+- **Cause** : pour tourner, la vue 3D capture la souris dès l'appui (`setPointerCapture` d'OrbitControls). Le relâchement, donc le clic, arrivait à la vue et non au bouton.
+- **Pourquoi les essais n'ont rien vu** : ils appelaient `element.click()`, qui saute tout le trajet de la souris. Le seul vrai clic était fait en vue « Caméra », où la rotation est désactivée. 7 scénarios verts, et une application en partie inutilisable.
+- **Correction** : l'appui sur une commande n'atteint plus la vue 3D (`keepClicks`, `web/src/ui/dom.ts`).
+- **Pour que cela ne revienne pas** : tous les essais cliquent maintenant à la souris et échouent si autre chose recouvre le bouton. `clics` passe sur chaque commande des cinq sections, en deux tailles de fenêtre (201 contrôles) ; `boutons` vérifie l'effet de chacune.
+
+Ce contrôle systématique a révélé trois autres défauts :
+
+| Défaut | Correction |
+|---|---|
+| Le débit du câble changeait, mais le bouton choisi ne s'allumait pas | le serveur confirme la vitesse à la page |
+| Dans Mesures, le tableau était reconstruit à chaque mesure : un clic en cours pouvait se perdre | les lignes sont gardées et mises à jour sur place |
+| Sans image (webcam refusée, vidéo illisible), la dernière réponse, parfois « Voie libre », restait affichée | les réponses aux images de l'ancienne source sont ignorées, la page affiche « Pas d'image » |
+
+La webcam dit aussi pourquoi elle ne s'ouvre pas (refusée, absente, occupée), et ne reste plus allumée si l'on change de source pendant la demande d'autorisation.
+
+### Un film pour la démonstration
+
+Le bouton Vidéo ouvrait seulement un sélecteur de fichiers, sans rien à montrer. `tools/demo_video.py` tourne maintenant le parcours image par image, sans dépendre de la vitesse du PC. Le piéton y réagit à la bonne réponse avec 0,6 s de retard, et non à la carte : le film ne favorise donc pas le modèle. Premier encodage 30 Mo, à cause du grain du sol ; 9,5 Mo retenus. Mesures dans [2-modele-et-mesures.md](2-modele-et-mesures.md).
+
 ## Pistes abandonnées
 
 - **Image 32×32** : quatre fois plus de données sur le fil pour environ un point de gain.
@@ -91,10 +114,20 @@ Lors d'un des derniers essais, le parcours s'est terminé à 5 sur 6 : « aucune
 
 ## Vérifications de la version actuelle
 
-- 80 tests Python (circuit, protocole, carte, serveur, mesures, modèle, quantification).
-- 7 scénarios dans un vrai navigateur : navigation, accessibilité, câblage, code, sources d'images, départs décalés, parcours complet.
+- 82 tests Python (circuit, protocole, carte, serveur, mesures, modèle, quantification).
+- 10 scénarios dans un vrai navigateur, tous à la souris : navigation, accessibilité, clics, boutons, câblage, code, sources d'images, film, départs décalés, parcours complet.
 - `python pipeline.py` exécuté en entier dans une copie du projet : réentraînement, export, mesure ESP32 et tests en 9 min 30 (images et professeur déjà prêts).
 - Binaire ESP32 compilé par la chaîne officielle, sans avertissement.
+
+## Le film
+
+- **Trois vrais passages enregistrés, un retenu.** Sur le premier, l'alerte « escalier montant » ne tenait que quelques centièmes de seconde ; sur celui du film, elle tient 6,4 s. Ces deux-là finissent à 6 sur 6. **Le troisième a manqué l'escalier descendant** (5 sur 6), pendant que l'ordinateur était chargé par l'enregistrement. Refait quatre fois de suite sur un ordinateur au repos, le parcours finit chaque fois à 6 sur 6.
+- **Rejouer au lieu de refilmer.** Positions, réponses, LED, buzzer et moteur viennent de l'enregistrement ; seule la caméra est nouvelle. Les plans 3D sont calculés image par image, donc sans saccade.
+- **Une prise à refaire.** La compilation affichait « 0,0 s » parce que le programme était déjà en cache. Le film montre une vraie compilation : 6,1 s.
+- **La voix, en trois essais.** Des voix graves : écartées, sans mystère. Huit phrases par une voix douce : trop rapides (environ 7 syllabes par seconde, même au réglage le plus lent d'ElevenLabs Multilingual v2). Le modèle v3 suit les indications « doucement, lentement » : environ 3 par seconde. Finalement, deux phrases seulement, celles qui posent le problème.
+- **Des bruits qui lassaient.** Coups de canne, octets et frappes étaient secs et identiques. Refaits avec une attaque douce et une variation à chaque fois : leur part d'énergie au-dessus de 3 kHz passe de 4,3 % à 1,9 %.
+- **Un défaut trouvé en vérifiant.** Pendant une demi-seconde après l'ouverture, l'écran d'accueil en train de s'effacer bloquait encore les clics. Corrigé dans `web/src/style.css`.
+- **Incident évité pour la suite.** Une option du navigateur de test enregistrait l'écran entier au lieu de l'onglet. Les fichiers ont été supprimés, et `video/chrome.mjs` refuse maintenant toute source autre que l'onglet.
 
 ## Ce qui reste à démontrer
 

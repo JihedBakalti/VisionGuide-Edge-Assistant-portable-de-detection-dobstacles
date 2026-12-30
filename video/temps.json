@@ -1,0 +1,12 @@
+{
+  "ouverture": 5,
+  "duree": 135,
+  "voix": [["bande", 1.95, "Cette bande guide les pas."], ["devant", 6.6, "Elle ne dit pas ce qu'il y a devant."]],
+  "mesure": 2.5,
+  "texte1": [2.2, 4.95], "texte2": [6.5, 9.95], "echos": [10, 11.25],
+  "logo": 13.0, "nom": 14.6, "devise": 15.7, "chute": 19.3, "labo": 20.0, "sources": 23.75,
+  "voyages": [["Monde", 27.5], ["Liaison", 40], ["Carte", 50], ["Modèle", 67.5], ["Parcours", 90], ["Mesures", 107.5]],
+  "oeil": 32.5, "pixels": 35, "octets": 40.6, "cable": 43.75, "ecran": 46.25,
+  "fil": 55, "code": 60.5, "reseau": 70.4, "reponse": 77.4, "alertes": 80, "parcours": 90, "six": 105,
+  "chiffres": 110.4, "honnete": 117, "retour": 122, "fin": 128.2
+}

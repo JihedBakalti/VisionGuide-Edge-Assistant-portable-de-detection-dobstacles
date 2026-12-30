@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8">
+<!-- Les miniatures YouTube : ?v=a (affiche), b (écho). Images : python video/tourner.py mini -->
+<style>
+@font-face{font-family:"AH Next";src:url("../web/node_modules/@fontsource-variable/atkinson-hyperlegible-next/files/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");font-weight:200 800}
+body{margin:0;width:1280px;height:720px;background:#0b0c12;overflow:hidden;position:relative;font:800 200px/.86 "AH Next";letter-spacing:-.05em;color:#fff}
+body>*{position:absolute}.plein{inset:0;width:1280px;height:720px;object-fit:cover}
+.logo{width:300px;height:40px}.logo svg{position:absolute;left:0;top:0;overflow:visible}
+section{display:none;inset:0}section>*{position:absolute}
+b{color:#ffc400;font-weight:800}
+</style>
+<section id="a" style="background:#ffc400"><svg width="1280" height="720" style="left:0;top:0"><circle cx="244" cy="176" r="300" fill="none" stroke="#efb300" stroke-width="20"/><circle cx="244" cy="176" r="410" fill="none" stroke="#efb300" stroke-width="24"/><circle cx="244" cy="176" r="530" fill="none" stroke="#efb300" stroke-width="28"/><circle cx="244" cy="176" r="660" fill="none" stroke="#efb300" stroke-width="32"/><circle cx="244" cy="176" r="800" fill="none" stroke="#efb300" stroke-width="36"/><circle cx="244" cy="176" r="950" fill="none" stroke="#efb300" stroke-width="40"/><path d="M0 722 L0 520 L470 520 L470 567 L550 567 L550 614 L630 614 L630 661 L710 661 L710 708 L790 708 L790 722 L870 722 Z" fill="#0b0c12"/><g stroke="#262c36" stroke-width="23" stroke-linecap="round"><path d="M100 460L98 494M290 470L312 492"/></g></svg>
+<div style="left:470px;top:38px;font-size:204px;color:#0b0c12;white-space:nowrap;line-height:.9;word-spacing:-.09em">Et<br>devant ?</div>
+<img src="plans/mini/0003.jpg" style="height:588px;left:-230px;top:-9px">
+<div style="left:660px;top:458px;height:116px;border-radius:28px;background:#cf2a1b;display:flex;align-items:center;gap:24px;padding:0 36px 0 30px;font-size:91px;letter-spacing:-.035em;line-height:1"><svg width="80" height="70" viewBox="0 0 92 80"><path d="M0 80V58H23V39H46V20H69V0H92V80Z" fill="#fff"/></svg><span style="position:relative;top:-5px">Escalier</span></div></section>
+<section id="b"><img class="plein" src=""><div style="inset:0;background:linear-gradient(90deg,transparent 46%,rgba(11,12,18,.72) 72%)"></div><div style="right:50px;top:134px;font-size:164px;text-align:right">Voir<br><b>sans<br>voir.</b></div></section>
+<div class="logo"></div>
+<script src="build/donnees.js"></script>
+<script>
+const p=new URLSearchParams(location.search),v=p.get('v')||'a';document.getElementById(v).style.display='block';
+document.querySelector('#b img').src='plans/mini/000'+(p.get('i')||1)+'.jpg';
+const e=document.querySelector('.logo');e.innerHTML=D.logos.marque+D.logos.nom;const k=300/977;e.children[0].style.width=200*k+'px';e.children[1].style.width='300px';
+Object.assign(e.style,v==='a'?{left:'44px',top:'612px'}:{right:'52px',top:'56px'});
+</script>

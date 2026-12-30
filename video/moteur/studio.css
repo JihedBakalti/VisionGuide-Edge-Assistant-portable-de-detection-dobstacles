@@ -1,0 +1,50 @@
+/* Look of the engine's components. Colours and fonts come from the theme (S.setup). */
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:var(--W);height:var(--H);overflow:hidden;background:var(--bg)}
+body{font-family:var(--display);color:var(--ink);-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+#stage{position:absolute;inset:0;overflow:hidden}
+.grp{position:absolute;left:0;top:0;width:var(--W);height:var(--H)}
+.amb{position:absolute;inset:0;opacity:0}
+.fade{position:absolute;inset:0;background:var(--bg);opacity:0;z-index:50}
+.acc{color:var(--acc)}
+.grey{color:var(--grey)}
+.serif{font-family:var(--serif);font-weight:300;font-style:italic;letter-spacing:-.01em}
+.mono{font-family:var(--mono);font-weight:300;letter-spacing:.07em;text-transform:uppercase}
+
+/* typed text */
+.block{position:absolute;font-weight:var(--weight);letter-spacing:var(--track);white-space:nowrap;transform-origin:0 0}
+.block .serif{font-size:1.07em}
+.line{position:relative;display:block}
+.tx{display:inline-block;position:relative;z-index:1;white-space:pre}
+.sel{position:absolute;top:6%;height:88%;left:0;width:0;background:color-mix(in srgb,var(--acc) 36%,transparent);z-index:0}
+#caret{position:absolute;background:var(--acc);border-radius:1px;z-index:30}
+
+/* rising text */
+.rise{position:absolute;font-weight:var(--weight);letter-spacing:var(--track);line-height:1.1;white-space:nowrap;transform-origin:0 0}
+.rise.quiet{font-weight:400;color:var(--grey);letter-spacing:-.012em}
+.rise.mono{letter-spacing:.07em;font-weight:300}
+.mk{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.14em;margin-bottom:-.14em}
+.mk>span{display:inline-block}
+
+/* devices */
+.frame{position:absolute;overflow:hidden;background:var(--panel);box-shadow:0 0 0 1px rgba(236,232,223,.08),0 50px 120px -30px rgba(0,0,0,.8)}
+.tb{position:absolute;left:0;top:0;right:0;overflow:hidden}
+.tb .ln{position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(236,232,223,.14)}
+.tb i{position:absolute;top:50%;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:rgba(236,232,223,.22)}
+.tb b{position:absolute;top:50%;left:50%;width:30%;height:14px;margin:-7px 0 0 -15%;border-radius:7px;background:rgba(236,232,223,.07)}
+.vp{position:absolute;left:0;right:0;bottom:0;overflow:hidden}
+.vp img{position:absolute;left:0;top:0;display:block}
+.veil{position:absolute;inset:0;background:var(--bg);opacity:0;z-index:11;pointer-events:none}
+.phone{position:absolute;background:#141412;box-shadow:0 0 0 1px rgba(236,232,223,.13),0 40px 90px -20px rgba(0,0,0,.75)}
+.phone .scr{position:absolute;overflow:hidden;background:#0d0d0c}
+.phone .scr img{position:absolute;left:0;top:0;width:100%;display:block}
+.phone .isl{position:absolute;left:50%;background:#050505;z-index:3}
+.lift{position:absolute;overflow:hidden;border-radius:10px;transform-origin:0 0;z-index:12;box-shadow:0 0 0 1px rgba(236,232,223,.1),0 40px 90px -20px rgba(0,0,0,.85)}
+.lift img{position:absolute;display:block}
+.ptr{position:absolute;left:0;top:0;transform-origin:20% 12%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.ring{position:absolute;left:-28px;top:-28px;width:56px;height:56px;border-radius:50%;border:2px solid var(--acc);opacity:0}
+
+/* wireframe */
+.wire{position:absolute;left:0;top:0;z-index:2}
+.wire *{fill:rgb(236,232,223);fill-opacity:0;stroke:rgba(236,232,223,.6);stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1}
+.fill{position:absolute;overflow:hidden;background-repeat:no-repeat;visibility:hidden;z-index:3}
